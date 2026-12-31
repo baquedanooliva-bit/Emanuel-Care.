@@ -3,7 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - Emanuel_Care_Proyecto_Android.zip
+      - 'Emanuel_Care_Proyecto_Android*.zip'
+      - '.github/workflows/compilar-emanuel.yml'
 permissions:
   contents: read
 jobs:
@@ -22,7 +23,12 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Preparar proyecto
-        run: unzip -q Emanuel_Care_Proyecto_Android.zip
+        run: |
+          if [ -f Emanuel_Care_Proyecto_Android.zip ]; then
+            unzip -q Emanuel_Care_Proyecto_Android.zip
+          else
+            unzip -q 'Emanuel_Care_Proyecto_Android(1).zip'
+          fi
       - name: Compilar APK de prueba
         working-directory: emanuel_android
         run: gradle --no-daemon assembleDebug
