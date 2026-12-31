@@ -1,0 +1,36 @@
+name: Compilar Emanuel Care para Android
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - Emanuel_Care_Proyecto_Android.zip
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Preparar proyecto
+        run: unzip -q Emanuel_Care_Proyecto_Android.zip
+      - name: Compilar APK de prueba
+        working-directory: emanuel_android
+        run: gradle --no-daemon assembleDebug
+      - name: Preparar descarga
+        run: cp emanuel_android/app/build/outputs/apk/debug/app-debug.apk Emanuel-Care-prueba.apk
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Emanuel-Care-Android
+          path: Emanuel-Care-prueba.apk
+          if-no-files-found: error
